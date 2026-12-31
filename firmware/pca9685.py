@@ -237,7 +237,7 @@ class PCA9685:
         """从指定地址读取一个字节数据
 
         Args:
-            address (int): 要写入的地址。
+            address (int): 要读取的寄存器地址。
 
         ==========================================
 
@@ -245,7 +245,9 @@ class PCA9685:
 
         Args:
             address (int): Address to read from.
-            value (int): Value to read.
+
+        Returns:
+            int: Register byte in 0..255.
         """
         if type(address) is not int or not 0 <= address <= 255:
             raise ValueError("Register address must be in range 0..255")

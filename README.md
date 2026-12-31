@@ -6,7 +6,7 @@
 
 - **看最新 CAD**：解压总装，用 STEP 查看器打开。原屏幕占位已换为微雪开发板，保留法兰，板背暂按 10 mm 安装间距布置。项目交接提及约 1.7 mm 的模型余量，六足对应测点待核。模型只有 3 个舵机示意，缺整臂、含元件的绿色音频扩展底板 STEP、整套线束及新版实装照片。未验证装配和运动间隙。
 - **运行旧实物演示**：使用 12 月 16 日 ESP32-C3 和 PCA9685 共享驱动板。微雪 S3 是后来的屏幕板模型，不是本例运行目标。[旧版侧面照](images/2026-12-16/assembled-side.jpg) · [旧版演示](videos/hexapod-demo.mp4) · [动作记录](tests/serial-2026-12-16/1825.txt)。当时能站立、抬腿和交替行走，直行会偏转。
-- **查制造资料**：[机械原件范围](mechanical/source/README.md) · [历史 STEP](mechanical/exports/) · [打印件](mechanical/print/) · [图片](images/) · [机械臂独立项目](https://github.com/FreakStudioCN/Mr-Robot-Arm/tree/main/mechanical)。旧实物和独立台架都不能证明新总装已落地。
+- **查制造资料**：[机械原件范围](mechanical/source/README.md) · [历史 STEP](mechanical/exports/) · [打印件](mechanical/print/) · [图片](images/) · 机械臂独立项目 `FreakStudioCN/Mr-Robot-Arm` 的 `mechanical/`（需仓库权限）。旧实物和独立台架都不能证明新总装已落地。
 
 ## 从干净目录运行旧版演示
 

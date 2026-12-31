@@ -10,7 +10,7 @@
 
 早期需要同时安排机械臂、电池、驱动板和屏幕。24 日板件、26 日接收、27 日评审。[下板](../../mechanical/exports/2026-11-24/parts/下板.step)约 184.76 × 150 × 8 mm，[上板](../../mechanical/exports/2026-11-24/parts/上板.step)约 188.85 × 150 × 4 mm，净距 31 mm。[内部布局](../../images/2026-11-27/六足_内部检查图.png)和[外观](../../images/2026-11-27/六足_轴测图.png)为三舵机示意。
 
-首版装配活动件含 robot-arm-v2-base-01 底座参考，目的为保留固定位置和承载空间。没有整臂。其与[机械臂项目](https://github.com/FreakStudioCN/Mr-Robot-Arm/tree/main/mechanical)后续底座孔距是否通用待核，不能把独立台架照片用于本机。
+首版装配活动件含 robot-arm-v2-base-01 底座参考，目的为保留固定位置和承载空间。没有整臂。其与机械臂项目 `FreakStudioCN/Mr-Robot-Arm` 的 `mechanical/`（需仓库权限）后续底座孔距是否通用待核，不能把独立台架照片用于本机。
 
 ## 11 月 30 日 · 侧壁和法兰
 
