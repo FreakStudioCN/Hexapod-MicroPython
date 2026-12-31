@@ -1,10 +1,10 @@
 # MicroPython 小六足机器人
 
-[12 月 30 日微雪板总装 STEP 压缩包](mechanical/2026-12-30/六足_微雪开发板总装.step.zip) · [ESP32-S3-Touch-LCD-2 独立模型](mechanical/2026-12-30/esp32-s3-touch-lcd-2_20241108.stp) · [嘉立创 EDA 工程](hardware/T28/EDA/) · [硬件选版](hardware/README.md) · [逐版记录](docs/history/versions.md)
+[12 月 31 日扩孔版总装（当前选用）](mechanical/2026-12-31/六足_微雪开发板总装_下板开口23.5x12.4mm.step.zip) · [12 月 30 日原总装](mechanical/2026-12-30/六足_微雪开发板总装.step.zip) · [ESP32-S3-Touch-LCD-2 独立模型](mechanical/2026-12-30/esp32-s3-touch-lcd-2_20241108.stp) · [嘉立创 EDA 工程](hardware/T28/EDA/) · [硬件选版](hardware/README.md) · [逐版记录](docs/history/versions.md)
 
 ## 先选用途
 
-- **看最新 CAD**：解压总装，用 STEP 查看器打开。原屏幕占位已换为微雪开发板，保留法兰，板背暂按 10 mm 安装间距布置。项目交接提及约 1.7 mm 的模型余量，六足对应测点待核。模型只有 3 个舵机示意，缺整臂、含元件的绿色音频扩展底板 STEP、整套线束及新版实装照片。未验证装配和运动间隙。
+- **看最新 CAD**：解压 12 月 31 日总装，用 STEP 查看器打开。因实际舵机型号与参考设计不同，下板六处开口改为 23.5 × 12.4 mm。[配套腿部支架](mechanical/exports/2026-12-16/六足_腿部舵机支架_23.5x12.4mm.step)单独提供，未装入示意总装。原屏幕占位已换为微雪开发板，保留法兰，板背暂按 10 mm 安装间距布置。项目交接提及约 1.7 mm 的模型余量，六足对应测点待核。模型只有 3 个舵机示意，缺整臂、含元件的绿色音频扩展底板 STEP、整套线束及新版实装照片。未验证装配和运动间隙。
 - **运行旧实物演示**：使用 12 月 16 日 ESP32-C3 和 PCA9685 共享驱动板。微雪 S3 是后来的屏幕板模型，不是本例运行目标。[旧版侧面照](images/2026-12-16/assembled-side.jpg) · [旧版演示](videos/hexapod-demo.mp4) · [动作记录](tests/serial-2026-12-16/1825.txt)。当时能站立、抬腿和交替行走，直行会偏转。
 - **查制造资料**：[机械原件范围](mechanical/source/README.md) · [历史 STEP](mechanical/exports/) · [打印件](mechanical/print/) · [图片](images/) · 机械臂独立项目 `FreakStudioCN/Mr-Robot-Arm` 的 `mechanical/`（需仓库权限）。旧实物和独立台架都不能证明新总装已落地。
 
