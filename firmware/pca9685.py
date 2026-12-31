@@ -83,10 +83,10 @@ class PCA9685:
         self.reset()
 
     def reset(self) -> None:
-        """写 MODE1=0；不是关闭全部输出。
+        """设置 MODE1=0x20，启用地址自动递增，保留通道输出寄存器。
 
         ==================
-        Write MODE1=0; this does not clear all outputs.
+        Enable auto-increment without clearing the channel registers.
 
         Args:
             无 / None.
@@ -101,8 +101,8 @@ class PCA9685:
             可能配置 PWM 或更改控制状态；共享总线由调用方持有 / May configure PWM or change control state; bus is borrowed.
             仅供主循环调用，不可在中断中调用 / Not ISR-safe.
         """
-        # 设置Mode1寄存器
-        self._write(0x00, 0x00)
+        # pwm() 连写四个字节，即使未调用 freq() 也需要 MODE1 的 AI 位。
+        self._write(0x00, 0x20)
 
     def freq(self, freq: float) -> None:
         """设置整片共用 PWM 频率。
