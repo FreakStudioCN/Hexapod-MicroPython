@@ -32,6 +32,7 @@ class Hexapod:
 
     传入 I2C(0, scl=Pin(9), sda=Pin(10), freq=400000)，默认地址 0x40。
     centers 为站姿脉宽（微秒），directions 定义向前、向上的脉宽变化方向。
+    腿序采用 12 月 16 日实装方向。I2C 错误向调用方传播，写入中断时可能只更新部分通道。
     先用 set_leg 单腿校准，再调用 stand() 和 walk()。动作阻塞，结束后保持姿态。
     """
 
@@ -61,8 +62,15 @@ class Hexapod:
     def _write_leg(self, leg: int, swing: float, lift: float) -> None:
         for joint, angle in enumerate((swing, lift)):
             us = self.centers[leg][joint] + self.directions[leg][joint] * angle * (1000 / 90)
-            us = max(1000, min(2000, us))
+            if not 1000 <= us <= 2000:
+                us = max(1000, min(2000, us))
+                applied = (us - self.centers[leg][joint]) * self.directions[leg][joint] * 0.09
+                if joint == 0:
+                    swing = applied
+                else:
+                    lift = applied
             self._pca.duty(self.channels[leg][joint], round(us * 4096 / 20000))
+        # 中位偏移时，限幅后的命令角才是下次插值起点，不代表位置反馈。
         self._pose[leg] = (swing, lift)
 
     def set_leg(self, leg: int, swing: float = 0, lift: float = 0) -> None:
@@ -92,8 +100,9 @@ class Hexapod:
         self._move([(0, 0)] * 6, 300)
 
     def lift_leg(self, leg: int, angle: float = 18, hold_ms: int = 1000) -> None:
-        """从站姿缓慢抬起一条腿，保持后落回站姿。"""
-        if type(leg) is not int or not 1 <= leg <= 6 or not 0 < angle <= 27 or hold_ms < 0:
+        """从站姿抬腿 angle 度，保持 hold_ms 整数毫秒后落回站姿。"""
+        if (type(leg) is not int or not 1 <= leg <= 6 or not 0 < angle <= 27
+                or type(hold_ms) is not int or hold_ms < 0):
             raise ValueError("Invalid leg, lift angle or hold time")
         pose = [(0, 0)] * 6
         pose[leg - 1] = (0, angle)
@@ -105,7 +114,7 @@ class Hexapod:
              turn: float = 0, phase_ms: int = 200) -> None:
         """每周期两组三足各迈一次。stride 负值后退，turn 正值右转。
 
-        stride=0、turn=15 原地右转。phase_ms 为每个抬、摆、落阶段的毫秒数。
+        stride、turn 和 lift 单位为度，转向效果需实测。phase_ms 为每个抬、摆、落阶段的毫秒数。
         """
         if type(cycles) is not int or cycles < 1 or type(phase_ms) is not int or phase_ms < 20:
             raise ValueError("Expected positive cycles and phase_ms >= 20")

@@ -1,39 +1,43 @@
 # MicroPython 小六足机器人
 
-2026 年 12 月 16 日，整机装配和 12 路舵机调试完成。ESP32-C3 通过 PCA9685 控制六条腿，每条腿用两个舵机分别摆腿和抬脚。实机已能站立、单腿抬脚和交替迈步。
+[12 月 30 日微雪板总装 STEP 压缩包](mechanical/2026-12-30/六足_微雪开发板总装.step.zip) · [ESP32-S3-Touch-LCD-2 独立模型](mechanical/2026-12-30/esp32-s3-touch-lcd-2_20241108.stp) · [嘉立创 EDA 工程](hardware/T28/EDA/) · [硬件选版](hardware/README.md) · [逐版记录](docs/history/versions.md)
 
-## 实机演示
+## 先选用途
 
-[观看站立、左右抬腿和行走演示（约 18 秒，静音）](https://raw.githubusercontent.com/FreakStudioCN/Hexapod-MicroPython/main/videos/hexapod-demo.mp4)
+- **看最新 CAD**：解压总装，用 STEP 查看器打开。原屏幕占位已换为微雪开发板，保留法兰，板背暂按 10 mm 安装间距布置。项目交接提及约 1.7 mm 的模型余量，六足对应测点待核。模型只有 3 个舵机示意，缺整臂、含元件的绿色音频扩展底板 STEP、整套线束及新版实装照片。未验证装配和运动间隙。
+- **运行旧实物演示**：使用 12 月 16 日 ESP32-C3 和 PCA9685 共享驱动板。微雪 S3 是后来的屏幕板模型，不是本例运行目标。[旧版侧面照](images/2026-12-16/assembled-side.jpg) · [旧版演示](videos/hexapod-demo.mp4) · [动作记录](tests/serial-2026-12-16/1825.txt)。当时能站立、抬腿和交替行走，直行会偏转。
+- **查制造资料**：[机械原件范围](mechanical/source/README.md) · [历史 STEP](mechanical/exports/) · [打印件](mechanical/print/) · [图片](images/) · [机械臂独立项目](https://github.com/FreakStudioCN/Mr-Robot-Arm/tree/main/mechanical)。旧实物和独立台架都不能证明新总装已落地。
 
-[hexapod_demo.py](hexapod_demo.py) 先让机器人站稳，再依次抬起左中腿和右中腿，随后用两组三足交替支撑，走完三个步态周期后恢复站姿。
+## 从干净目录运行旧版演示
 
-## 当前限制
+电脑需要 Git 和 Python 3，板上需有 ESP32-C3 MicroPython v1.29.0。使用源码，无需编译或安装板端第三方库。以下为 Windows PowerShell 命令。若使用尚未推送的本地提交，请直接在交付的仓库根目录开始，跳过克隆和切换目录两行。
 
-直行时机身仍会偏转。还需逐腿校准舵机中位，调整两侧摆腿幅度，再检查连续行走时的方向偏差。
+```powershell
+git clone https://github.com/FreakStudioCN/Hexapod-MicroPython.git
+Set-Location Hexapod-MicroPython
+python -m pip install mpremote
+python -m mpremote connect list
+```
 
-[hexapod.py](hexapod.py) 中的 `CHANNELS` 记录实机通道映射，`CENTERS` 设置各关节站姿中位。V2.0 板上的部分舵机通道与直流电机驱动共用，演示时断开 MOTOR_VCC，舵机独立供电并与主控共地。
+断电接线。I2C0 的 GPIO9 接 SCL，GPIO10 接 SDA，400 kHz，PCA9685 地址 0x40、50 Hz。舵机独立供电并与主控共地，按板上 GND、电源、信号标识接线。CH0–7 与电机桥共用，断开 MOTOR_VCC。驱动初始化会关闭整片旧输出并改频率，不能同时控制其他负载。
 
-## 机械改版记录（2026 年）
+按 12 月 16 日机头，通道顺序均为摆腿、抬腿。左前 5/11、左中 6/10、左后 7/9，右前 1/13、右中 2/14、右后 3/15。正角为前摆或上抬，左侧增脉宽、右侧减脉宽。12 月 17 日校准机的机头相反，见[两版对应关系](docs/history/versions.md#机头和校准)。该机不要直接覆盖原驱动。
 
-### 11 月 19–22 日　机身比例初稿 R01
+先架空机身。将示例 COM66 换成实际端口。复制会覆盖目标板根目录同名文件，只在已确认可覆盖的演示板上执行。
 
-为复用每腿两自由度、共 12 个 MG90S 的腿部结构，同时给顶部机械臂及前置屏幕留位，以约 125.71 × 115 mm 的机身为参考，初稿加长 30 mm、收窄 8 mm，随之平移安装接口。后续为机械臂承载保留更大机身，未沿用初稿尺寸。未找到 R01 试装结果，Body_pair_R01.step 未收录。
+```powershell
+python -m mpremote connect COM66 fs cp firmware/pca9685.py :pca9685.py
+python -m mpremote connect COM66 fs cp firmware/hexapod.py :hexapod.py
+```
 
-### 11 月 24 日零件，26 日交付，27 日检查　加大机身
+先读[动作接口](firmware/hexapod.py)和[总线驱动](firmware/pca9685.py)。默认站姿均为 1500 μs，1–2 ms 为软件限制。先确认中位、方向和机械行程适合实机。下条命令会立即运动，在有支撑和可切断舵机电源的条件下运行。
 
-为安排下层控制板、电池及上部机械臂，采用 [184.76 × 150 × 8 mm 下板](mechanical/2026-11-24/parts/下板.step)、[188.85 × 150 × 4 mm 上板](mechanical/2026-11-24/parts/上板.step)及[屏幕法兰](mechanical/2026-11-24/parts/屏幕主板安装法兰.step)。[内部检查](mechanical/2026-11-27/六足_内部检查图.png)显示板间净高 31 mm，[装配模型](mechanical/2026-11-27/六足_轴测图.png)仅含 3 个舵机，无法验证整机摆动和负载。
+```powershell
+python -m mpremote connect COM66 run examples/hexapod_demo.py
+```
 
-### 11 月 27–30 日　封闭侧面与腿根避让
+[单次示例](examples/hexapod_demo.py)依次输出 Stand、Lift 2、Lift 5、Walk、Stand。抬腿 22°，行走 3 周期，摆幅 10°、阶段 260 ms。正常结束保持站姿。动作阻塞，无独立急停。中断或 I2C 故障后输出可能保持在上次写入位置。总线关闭不等于舵机断电。
 
-机身需尽量封闭，同时留出腿根摆动和舵机维护空间。29 日提出按腿部模型确定开口并尽量采用可拆侧盖，前后摆角未实测。30 日版增加侧壁和 M2 × 8 螺钉，[上板](mechanical/2026-11-30/parts/上板.step)与[下板](mechanical/2026-11-30/parts/下板.step)外形约 188.85 × 150 mm。[轴测图](mechanical/2026-11-30/六足_轴测图.png)和[内部检查图](mechanical/2026-11-30/六足_内部检查图.png)对应这一版。未确认侧盖可拆或腿部全程无干涉。模型检查发现电池与壳壁有两处交叠，合计 812.31 mm³。
+## 排查
 
-### 12 月 1–3 日　电池仓局部减料
-
-为消除上述交叠，沿用已放大 10% 的 [44 × 72 × 22 mm 电池包络](mechanical/2026-12-01/电池仓减料工具_沿用现有放大尺寸.step)，从[上壳](mechanical/2026-12-01/六足_上壳_布尔减料.step)局部减料。模型复查交叠体积归零，抽测壁厚 1.36 mm，未确定全局最薄处、实物装入余量及强度。2–3 日保留减料形状导出[打印件](mechanical/2026-12-02/)，镜像腿和支架另行打印。
-
-### 12 月 16–17 日　舵机安装孔与整机试装
-
-[下板](mechanical/2026-12-16/六足_下板_舵机孔23.5x12.4mm.step)和[腿部支架](mechanical/2026-12-16/六足_腿部舵机支架_23.5x12.4mm.step)的舵机开口均调整为 23.5 × 12.4 mm，另存[六件支架打印包](mechanical/2026-12-16/六足_腿部舵机支架_已复制6件_STL.zip)。未查到原孔偏差及具体改孔原因。17 日五盘打印工程未收录，版本对应关系未确认。
-
-同期有[换板装配照](mechanical/2026-12-16/assembled-new-board.jpg)、[侧面照](mechanical/2026-12-16/assembled-side.jpg)、[串口记录](hardware/2026-12-16/serial/1674.txt)和[动作演示](videos/hexapod-demo.mp4)。实机可站立、抬中腿和行走，行走仍有偏移。无法从现有记录确定实机已装上这版改孔件。
+串口拒绝访问时先断开网页和其他终端。I2C 报错时断电核查共地、引脚和地址。方向异常先核机头再核舵机中位。发生干涉时切断舵机供电，勿继续加大摆幅。[历史试验与判读限制](tests/README.md)列出哪些动作尚无复验。

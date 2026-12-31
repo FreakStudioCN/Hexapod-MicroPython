@@ -7,8 +7,8 @@ from hexapod import Hexapod
 
 def run():
     bus = I2C(0, scl=Pin(9), sda=Pin(10), freq=400000)
-    robot = Hexapod(bus, address=0x40)
     try:
+        robot = Hexapod(bus, address=0x40)
         robot.stand()
         print("Stand")
         time.sleep_ms(2500)
@@ -18,9 +18,11 @@ def run():
             time.sleep_ms(600)
         print("Walk")
         robot.walk(cycles=3, stride=10, lift=22, phase_ms=260)
-    finally:
         robot.stand()
-        bus.deinit()
+    finally:
+        # 总线故障或人为中断后不再发送动作；释放总线不会关闭 PCA9685 输出。
+        if hasattr(bus, "deinit"):
+            bus.deinit()
     print("Stand")
 
 

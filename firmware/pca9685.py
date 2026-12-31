@@ -16,7 +16,7 @@ __platform__ = "MicroPython v1.29.0 / ESP32-C3"
 # ======================================== 导入相关模块 ========================================
 
 # 导入打包解包相关模块
-import ustruct
+import struct
 
 # 导入时间相关模块
 import time
@@ -165,11 +165,11 @@ class PCA9685:
             可能配置 PWM 或更改控制状态；共享总线由调用方持有 / May configure PWM or change control state; bus is borrowed.
             仅供主循环调用，不可在中断中调用 / Not ISR-safe.
         """
-        if not isinstance(index, int) or not 0 <= index <= 15:
+        if type(index) is not int or not 0 <= index <= 15:
             raise ValueError("PWM channel must be in range 0..15")
-        if not (0 <= on <= 4096 and 0 <= off <= 4096):
+        if type(on) is not int or type(off) is not int or not (0 <= on <= 4096 and 0 <= off <= 4096):
             raise ValueError("PWM counters must be in range 0..4096")
-        data = ustruct.pack("<HH", on, off)
+        data = struct.pack("<HH", on, off)
         # 0x06为LED0输出和亮度控制字节地址
         self.i2c.writeto_mem(self.address, 0x06 + 4 * index, data)
 
@@ -195,10 +195,10 @@ class PCA9685:
             可能配置 PWM 或更改控制状态；共享总线由调用方持有 / May configure PWM or change control state; bus is borrowed.
             仅供主循环调用，不可在中断中调用 / Not ISR-safe.
         """
-        if not isinstance(index, int) or not 0 <= index <= 15:
+        if type(index) is not int or not 0 <= index <= 15:
             raise ValueError("PWM channel must be in range 0..15")
-        if not 0 <= value <= 4095:
-            raise ValueError("Invalid value: %d (must be 0-4095)" % value)
+        if type(value) is not int or not 0 <= value <= 4095:
+            raise ValueError("Duty must be an integer in 0..4095")
 
         if invert:
             value = 4095 - value
@@ -269,8 +269,3 @@ class PCA9685:
             不在 ISR 调用 / Not ISR-safe.
         """
         pass
-
-
-# ======================================== 初始化配置 ========================================
-
-# ======================================== 主程序 ========================================
